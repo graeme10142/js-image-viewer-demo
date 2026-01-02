@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JavaScript Image Viewer Demo</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <h1>JavaScript Image Viewer</h1>
+        <p>Interactive gallery with keyboard navigation, touch support, and Cloudinary optimization</p>
+    </header>
+
+    <main>
+        <!-- Main Viewer Demo -->
+        <section class="demo-section">
+            <h2>Interactive Gallery Viewer</h2>
+            <p>Use arrow keys, click buttons, or swipe to navigate. Click thumbnails to jump directly.</p>
+
+            <div id="mainViewer" class="viewer">
+                <div class="viewer-main">
+                    <button class="nav-btn prev" aria-label="Previous image">‹</button>
+                    <div class="image-container">
+                        <img class="viewer-image" src="" alt="">
+                        <div class="loading-spinner"></div>
+                    </div>
+                    <button class="nav-btn next" aria-label="Next image">›</button>
+                    <button class="fullscreen-btn" aria-label="Toggle fullscreen">⛶</button>
+                </div>
+                <div class="viewer-info">
+                    <span class="viewer-counter">1 / 8</span>
+                    <span class="viewer-caption"></span>
+                </div>
+                <div class="viewer-thumbs"></div>
+            </div>
+
+            <div class="keyboard-hints">
+                <span><kbd>←</kbd> <kbd>→</kbd> Navigate</span>
+                <span><kbd>F</kbd> Fullscreen</span>
+                <span><kbd>Esc</kbd> Exit</span>
+            </div>
+
+            <details>
+                <summary>View Code</summary>
+                <pre><code>// Initialize the viewer
+const viewer = new ImageViewer('#mainViewer');
+
+viewer.init([
+    {
+        src: cloudinaryUrl('sample', 'w_1200,q_auto,f_auto'),
+        thumb: cloudinaryUrl('sample', 'w_80,h_80,c_thumb,g_auto'),
+        alt: 'Landscape scene'
+    },
+    // ... more images
+]);
+
+// Navigation methods
+viewer.next();
+viewer.prev();
+viewer.goTo(3);</code></pre>
+            </details>
+        </section>
+
+        <!-- Cloudinary Transforms Demo -->
+        <section class="demo-section">
+            <h2>Cloudinary Transform Examples</h2>
+            <p>Same source image, different transforms for different purposes.</p>
+
+            <div class="transform-grid">
+                <div class="transform-item">
+                    <img src="https://res.cloudinary.com/demo/image/upload/w_300,h_200,c_fit,q_auto,f_auto/sample.jpg" 
+                         alt="Fit transform" crossorigin="anonymous">
+                    <code>c_fit</code>
+                    <span>Fits within bounds, maintains ratio</span>
+                </div>
+                <div class="transform-item">
+                    <img src="https://res.cloudinary.com/demo/image/upload/w_300,h_200,c_fill,g_auto,q_auto,f_auto/sample.jpg" 
+                         alt="Fill transform" crossorigin="anonymous">
+                    <code>c_fill,g_auto</code>
+                    <span>Fills bounds, smart crop</span>
+                </div>
+                <div class="transform-item">
+                    <img src="https://res.cloudinary.com/demo/image/upload/w_300,h_200,c_fill,g_face,q_auto,f_auto/samples/people/smiling-man.jpg" 
+                         alt="Face crop" crossorigin="anonymous">
+                    <code>c_fill,g_face</code>
+                    <span>Crops focusing on faces</span>
+                </div>
+                <div class="transform-item">
+                    <img src="https://res.cloudinary.com/demo/image/upload/w_300,h_200,c_thumb,g_auto,q_auto,f_auto/sample.jpg" 
+                         alt="Thumbnail" crossorigin="anonymous">
+                    <code>c_thumb,g_auto</code>
+                    <span>Smart thumbnail crop</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Second Gallery - Different Theme -->
+        <section class="demo-section">
+            <h2>Animals Gallery</h2>
+            <p>A second viewer instance with different images. Each viewer operates independently.</p>
+
+            <div id="animalsViewer" class="viewer viewer-compact">
+                <div class="viewer-main">
+                    <button class="nav-btn prev" aria-label="Previous">‹</button>
+                    <div class="image-container">
+                        <img class="viewer-image" src="" alt="">
+                        <div class="loading-spinner"></div>
+                    </div>
+                    <button class="nav-btn next" aria-label="Next">›</button>
+                </div>
+                <div class="viewer-info">
+                    <span class="viewer-counter"></span>
+                </div>
+                <div class="viewer-thumbs"></div>
+            </div>
+        </section>
+
+        <!-- Responsive Demo -->
+        <section class="demo-section">
+            <h2>Responsive Image Delivery</h2>
+            <p>Cloudinary serves different sizes based on viewport. Resize your browser to see URLs change.</p>
+
+            <div class="responsive-demo">
+                <div class="responsive-image-container">
+                    <img id="responsiveImage" 
+                         src="https://res.cloudinary.com/demo/image/upload/w_800,q_auto,f_auto/sample.jpg"
+                         alt="Responsive demo" crossorigin="anonymous">
+                </div>
+                <div class="responsive-info">
+                    <p><strong>Container width:</strong> <span id="containerWidth">-</span>px</p>
+                    <p><strong>Image width requested:</strong> <span id="requestedWidth">800</span>px</p>
+                    <p><strong>Current URL:</strong></p>
+                    <code id="currentUrl">-</code>
+                </div>
+                <button id="updateResponsive" class="btn">Update for Current Size</button>
+            </div>
+
+            <details>
+                <summary>View Code</summary>
+                <pre><code>// Get optimal width based on container
+function getResponsiveUrl(publicId, containerWidth) {
+    // Round up to nearest 100 for caching efficiency
+    const width = Math.ceil(containerWidth / 100) * 100;
+    return `https://res.cloudinary.com/demo/image/upload/w_${width},q_auto,f_auto/${publicId}`;
+}
+
+// Update on resize (debounced)
+window.addEventListener('resize', debounce(() => {
+    const width = container.offsetWidth;
+    img.src = getResponsiveUrl('sample', width);
+}, 250));</code></pre>
+            </details>
+        </section>
+
+        <!-- Preloading Demo -->
+        <section class="demo-section">
+            <h2>Preloading Strategy</h2>
+            <p>Watch the network tab as you navigate. Adjacent images load before you request them.</p>
+
+            <div id="preloadViewer" class="viewer">
+                <div class="viewer-main">
+                    <button class="nav-btn prev" aria-label="Previous">‹</button>
+                    <div class="image-container">
+                        <img class="viewer-image" src="" alt="">
+                    </div>
+                    <button class="nav-btn next" aria-label="Next">›</button>
+                </div>
+                <div class="viewer-info">
+                    <span class="viewer-counter"></span>
+                </div>
+                <div class="preload-status">
+                    <h4>Preload Status</h4>
+                    <div id="preloadIndicators"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>
+            Built with vanilla JavaScript and <a href="https://cloudinary.com">Cloudinary</a>.
+            <a href="https://cloudinary.com/users/register/free">Get a free account</a> to use your own images.
+        </p>
+    </footer>
+
+    <script src="viewer.js"></script>
+    <script>
+        // ==========================================
+        // Initialize Main Gallery
+        // ==========================================
+        const mainViewer = new ImageViewer('#mainViewer', {
+            keyboard: true,
+            touch: true,
+            preload: 2
+        });
+
+        mainViewer.init([
+            {
+                src: 'https://res.cloudinary.com/demo/image/upload/w_1200,q_auto,f_auto/sample.jpg',
+                thumb: 'https://res.cloudinary.com/demo/image/upload/w_80,h_80,c_thumb,g_auto/sample.jpg',
+                alt: 'Mountain landscape'
+            },
+            {
+                src: 'https://res.cloudinary.com/demo/image/upload/w_1200,q_auto,f_auto/cld-sample.jpg',
+                thumb: 'https://res.cloudinary.com/demo/image/upload/w_80,h_80,c_thumb,g_auto/cld-sample.jpg',
+                alt: 'Food plate'
+            },
+            {
+                src: 'https://res.cloudinary.com/demo/image/upload/w_1200,q_auto,f_auto/samples/landscapes/beach-boat.jpg',
+                thumb: 'https://res.cloudinary.com/demo/image/upload/w_80,h_80,c_thumb,g_auto/samples/landscapes/beach-boat.jpg',
+                alt: 'Beach with boat'
+            },
+            {
+                src: 'https://res.cloudinary.com/demo/image/upload/w_1200,q_auto,f_auto/samples/food/spices.jpg',
+                thumb: 'https://res.cloudinary.com/demo/image/upload/w_80,h_80,c_thumb,g_auto/samples/food/spices.jpg',
+                alt: 'Colorful spices'
+            },
+            {
+                src: 'https://res.cloudinary.com/demo/image/upload/w_1200,q_auto,f_auto/samples/animals/reindeer.jpg',
+                thumb: 'https://res.cloudinary.com/demo/image/upload/w_80,h_80,c_thumb,g_auto/samples/animals/reindeer.jpg',
+                alt: 'Reindeer'
+            },
+            {
+                src: 'https://res.cloudinary.com/demo/image/upload/w_1200,q_auto,f_auto/samples/landscapes/nature-mountains.jpg',
+                thumb: 'https://res.cloudinary.com/demo/image/upload/w_80,h_80,c_thumb,g_auto/samples/landscapes/nature-mountains.jpg',
+                alt: 'Mountain vista'
+            },
+            {
+                src: 'https://res.cloudinary.com/demo/image/upload/w_1200,q_auto,f_auto/samples/food/pot-mussels.jpg',
+                thumb: 'https://res.cloudinary.com/demo/image/upload/w_80,h_80,c_thumb,g_auto/samples/food/pot-mussels.jpg',
+                alt: 'Pot of mussels'
+            },
+            {
+                src: 'https://res.cloudinary.com/demo/image/upload/w_1200,q_auto,f_auto/samples/bike.jpg',
+                thumb: 'https://res.cloudinary.com/demo/image/upload/w_80,h_80,c_thumb,g_auto/samples/bike.jpg',
+                alt: 'Bicycle'
+            }
+        ]);
+
+        // ==========================================
+        // Animals Gallery
+        // ==========================================
+        const animalsViewer = new ImageViewer('#animalsViewer', {
+            keyboard: false, // Only main viewer uses keyboard
+            touch: true
+        });
+
+        animalsViewer.init([
+            {
+                src: 'https://res.cloudinary.com/demo/image/upload/w_1000,q_auto,f_auto/samples/animals/cat.jpg',
+                thumb: 'https://res.cloudinary.com/demo/image/upload/w_60,h_60,c_thumb,g_face/samples/animals/cat.jpg',
+                alt: 'Cat'
+            },
+            {
+                src: 'https://res.cloudinary.com/demo/image/upload/w_1000,q_auto,f_auto/samples/animals/dog.jpg',
+                thumb: 'https://res.cloudinary.com/demo/image/upload/w_60,h_60,c_thumb,g_auto/samples/animals/dog.jpg',
+                alt: 'Dog'
+            },
+            {
+                src: 'https://res.cloudinary.com/demo/image/upload/w_1000,q_auto,f_auto/samples/animals/three-dogs.jpg',
+                thumb: 'https://res.cloudinary.com/demo/image/upload/w_60,h_60,c_thumb,g_auto/samples/animals/three-dogs.jpg',
+                alt: 'Three dogs'
+            },
+            {
+                src: 'https://res.cloudinary.com/demo/image/upload/w_1000,q_auto,f_auto/samples/animals/kitten-playing.jpg',
+                thumb: 'https://res.cloudinary.com/demo/image/upload/w_60,h_60,c_thumb,g_auto/samples/animals/kitten-playing.jpg',
+                alt: 'Kitten playing'
+            }
+        ]);
+
+        // ==========================================
+        // Responsive Demo
+        // ==========================================
+        const responsiveImg = document.getElementById('responsiveImage');
+        const containerWidthEl = document.getElementById('containerWidth');
+        const requestedWidthEl = document.getElementById('requestedWidth');
+        const currentUrlEl = document.getElementById('currentUrl');
+        const updateBtn = document.getElementById('updateResponsive');
+
+        function updateResponsiveDemo() {
+            const container = responsiveImg.parentElement;
+            const containerWidth = container.offsetWidth;
+            const requestedWidth = Math.ceil(containerWidth / 100) * 100;
+            
+            const url = `https://res.cloudinary.com/demo/image/upload/w_${requestedWidth},q_auto,f_auto/sample.jpg`;
+            
+            responsiveImg.src = url;
+            containerWidthEl.textContent = containerWidth;
+            requestedWidthEl.textContent = requestedWidth;
+            currentUrlEl.textContent = url;
+        }
+
+        updateBtn.addEventListener('click', updateResponsiveDemo);
+        updateResponsiveDemo();
+
+        // ==========================================
+        // Preload Demo
+        // ==========================================
+        const preloadImages = [
+            { src: 'https://res.cloudinary.com/demo/image/upload/w_1000,q_auto/samples/landscapes/architecture-signs.jpg', alt: 'Architecture' },
+            { src: 'https://res.cloudinary.com/demo/image/upload/w_1000,q_auto/samples/landscapes/girl-urban-view.jpg', alt: 'Urban view' },
+            { src: 'https://res.cloudinary.com/demo/image/upload/w_1000,q_auto/samples/landscapes/landscape-panorama.jpg', alt: 'Panorama' },
+            { src: 'https://res.cloudinary.com/demo/image/upload/w_1000,q_auto/samples/people/bicycle.jpg', alt: 'Person on bicycle' },
+            { src: 'https://res.cloudinary.com/demo/image/upload/w_1000,q_auto/samples/food/dessert.jpg', alt: 'Dessert' }
+        ];
+
+        const preloadStatus = {};
+        const indicatorsEl = document.getElementById('preloadIndicators');
+
+        // Create status indicators
+        preloadImages.forEach((img, i) => {
+            preloadStatus[i] = 'pending';
+            const indicator = document.createElement('span');
+            indicator.className = 'preload-indicator pending';
+            indicator.textContent = i + 1;
+            indicator.id = `preload-${i}`;
+            indicatorsEl.appendChild(indicator);
+        });
+
+        const preloadViewer = new ImageViewer('#preloadViewer', {
+            keyboard: false,
+            onNavigate: function(index) {
+                // Update indicators
+                preloadImages.forEach((_, i) => {
+                    const el = document.getElementById(`preload-${i}`);
+                    el.className = 'preload-indicator';
+                    if (i === index) {
+                        el.classList.add('current');
+                    } else if (preloadStatus[i] === 'loaded') {
+                        el.classList.add('loaded');
+                    } else {
+                        el.classList.add('pending');
+                    }
+                });
+            },
+            onPreload: function(index) {
+                preloadStatus[index] = 'loaded';
+                const el = document.getElementById(`preload-${index}`);
+                if (el && !el.classList.contains('current')) {
+                    el.className = 'preload-indicator loaded';
+                }
+            }
+        });
+
+        preloadViewer.init(preloadImages);
+        preloadStatus[0] = 'loaded';
+        document.getElementById('preload-0').className = 'preload-indicator current';
+    </script>
+</body>
+</html>

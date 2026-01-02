@@ -1,0 +1,565 @@
+/* ==========================================
+   CSS Variables
+   ========================================== */
+:root {
+    --viewer-bg: #111;
+    --viewer-text: #fff;
+    --viewer-accent: #667eea;
+    --viewer-transition: 0.3s ease;
+    --thumb-size: 60px;
+    --thumb-gap: 8px;
+}
+
+/* ==========================================
+   Base Styles
+   ========================================== */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+    color: #333;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px;
+    background: #f0f4f8;
+}
+
+/* ==========================================
+   Header
+   ========================================== */
+header {
+    text-align: center;
+    padding: 40px 20px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 12px;
+    margin-bottom: 30px;
+}
+
+header h1 {
+    margin: 0 0 10px;
+    font-size: 2rem;
+}
+
+header p {
+    margin: 0;
+    opacity: 0.9;
+}
+
+/* ==========================================
+   Demo Sections
+   ========================================== */
+.demo-section {
+    background: white;
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 25px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.demo-section h2 {
+    margin: 0 0 10px;
+    font-size: 1.3rem;
+    color: #1e293b;
+    border-bottom: 2px solid var(--viewer-accent);
+    padding-bottom: 8px;
+}
+
+.demo-section > p {
+    color: #64748b;
+    margin-bottom: 20px;
+}
+
+/* ==========================================
+   Image Viewer Component
+   ========================================== */
+.viewer {
+    background: var(--viewer-bg);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.viewer-main {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 400px;
+    padding: 20px 60px;
+}
+
+.viewer-compact .viewer-main {
+    min-height: 300px;
+}
+
+.image-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+}
+
+.viewer-image {
+    max-width: 100%;
+    max-height: 60vh;
+    object-fit: contain;
+    transition: opacity var(--viewer-transition);
+    border-radius: 4px;
+}
+
+.viewer-image.loading {
+    opacity: 0.5;
+}
+
+/* Loading Spinner */
+.loading-spinner {
+    display: none;
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    border: 3px solid rgba(255,255,255,0.2);
+    border-top-color: var(--viewer-accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+.image-container.loading .loading-spinner {
+    display: block;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Navigation Buttons */
+.nav-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    border-radius: 50%;
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    z-index: 10;
+}
+
+.nav-btn:hover {
+    background: rgba(255,255,255,0.2);
+}
+
+.nav-btn:active {
+    transform: translateY(-50%) scale(0.95);
+}
+
+.nav-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+.nav-btn.prev {
+    left: 10px;
+}
+
+.nav-btn.next {
+    right: 10px;
+}
+
+/* Fullscreen Button */
+.fullscreen-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 36px;
+    height: 36px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    border-radius: 6px;
+    color: white;
+    font-size: 18px;
+    cursor: pointer;
+    transition: background 0.2s;
+    z-index: 10;
+}
+
+.fullscreen-btn:hover {
+    background: rgba(255,255,255,0.2);
+}
+
+/* Viewer Info */
+.viewer-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 20px;
+    color: var(--viewer-text);
+    font-size: 0.9rem;
+    border-top: 1px solid rgba(255,255,255,0.1);
+}
+
+.viewer-counter {
+    opacity: 0.7;
+}
+
+.viewer-caption {
+    opacity: 0.9;
+}
+
+/* Thumbnail Strip */
+.viewer-thumbs {
+    display: flex;
+    gap: var(--thumb-gap);
+    padding: 15px 20px;
+    overflow-x: auto;
+    background: rgba(0,0,0,0.3);
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,0.3) transparent;
+}
+
+.viewer-thumbs::-webkit-scrollbar {
+    height: 6px;
+}
+
+.viewer-thumbs::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.viewer-thumbs::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.3);
+    border-radius: 3px;
+}
+
+.thumb {
+    flex-shrink: 0;
+    width: var(--thumb-size);
+    height: var(--thumb-size);
+    object-fit: cover;
+    border-radius: 6px;
+    cursor: pointer;
+    opacity: 0.6;
+    transition: opacity 0.2s, transform 0.2s, box-shadow 0.2s;
+    border: 2px solid transparent;
+}
+
+.thumb:hover {
+    opacity: 0.9;
+    transform: scale(1.05);
+}
+
+.thumb.active {
+    opacity: 1;
+    border-color: var(--viewer-accent);
+    box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.3);
+}
+
+/* Compact variant */
+.viewer-compact .viewer-thumbs {
+    --thumb-size: 50px;
+}
+
+/* ==========================================
+   Fullscreen Mode
+   ========================================== */
+.viewer.fullscreen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9999;
+    border-radius: 0;
+}
+
+.viewer.fullscreen .viewer-main {
+    min-height: calc(100vh - 120px);
+}
+
+.viewer.fullscreen .viewer-image {
+    max-height: 80vh;
+}
+
+/* ==========================================
+   Keyboard Hints
+   ========================================== */
+.keyboard-hints {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    margin-top: 15px;
+    font-size: 0.85rem;
+    color: #64748b;
+}
+
+kbd {
+    display: inline-block;
+    padding: 2px 6px;
+    background: #e2e8f0;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 0.85em;
+}
+
+/* ==========================================
+   Transform Grid
+   ========================================== */
+.transform-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+}
+
+.transform-item {
+    background: #f8fafc;
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+}
+
+.transform-item img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 6px;
+    margin-bottom: 10px;
+}
+
+.transform-item code {
+    display: block;
+    background: #1e293b;
+    color: #e2e8f0;
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    margin-bottom: 8px;
+}
+
+.transform-item span {
+    font-size: 0.85rem;
+    color: #64748b;
+}
+
+/* ==========================================
+   Responsive Demo
+   ========================================== */
+.responsive-demo {
+    background: #f8fafc;
+    border-radius: 10px;
+    padding: 20px;
+}
+
+.responsive-image-container {
+    background: var(--viewer-bg);
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 15px;
+}
+
+.responsive-image-container img {
+    width: 100%;
+    height: auto;
+    border-radius: 4px;
+}
+
+.responsive-info {
+    font-size: 0.9rem;
+    margin-bottom: 15px;
+}
+
+.responsive-info p {
+    margin: 5px 0;
+}
+
+.responsive-info code {
+    display: block;
+    background: #1e293b;
+    color: #e2e8f0;
+    padding: 10px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    word-break: break-all;
+    margin-top: 5px;
+}
+
+/* ==========================================
+   Preload Status
+   ========================================== */
+.preload-status {
+    padding: 15px 20px;
+    background: rgba(255,255,255,0.05);
+    color: white;
+}
+
+.preload-status h4 {
+    margin: 0 0 10px;
+    font-size: 0.9rem;
+    opacity: 0.8;
+}
+
+#preloadIndicators {
+    display: flex;
+    gap: 8px;
+}
+
+.preload-indicator {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: all 0.2s;
+}
+
+.preload-indicator.pending {
+    background: rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.5);
+}
+
+.preload-indicator.loaded {
+    background: rgba(102, 126, 234, 0.3);
+    color: rgba(255,255,255,0.8);
+}
+
+.preload-indicator.current {
+    background: var(--viewer-accent);
+    color: white;
+    transform: scale(1.1);
+}
+
+/* ==========================================
+   Buttons
+   ========================================== */
+.btn {
+    background: var(--viewer-accent);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.btn:hover {
+    background: #5a67d8;
+}
+
+/* ==========================================
+   Code Details
+   ========================================== */
+details {
+    margin-top: 20px;
+    background: #f1f5f9;
+    border-radius: 8px;
+    padding: 12px;
+}
+
+summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--viewer-accent);
+}
+
+pre {
+    background: #1e293b;
+    color: #e2e8f0;
+    padding: 15px;
+    border-radius: 6px;
+    overflow-x: auto;
+    font-size: 0.85rem;
+    margin: 12px 0 0;
+}
+
+code {
+    font-family: 'Fira Code', Monaco, Consolas, monospace;
+}
+
+/* ==========================================
+   Footer
+   ========================================== */
+footer {
+    text-align: center;
+    padding: 30px 20px;
+    color: #64748b;
+    border-top: 1px solid #e2e8f0;
+    margin-top: 40px;
+}
+
+footer a {
+    color: var(--viewer-accent);
+}
+
+/* ==========================================
+   Responsive
+   ========================================== */
+@media (max-width: 600px) {
+    body {
+        padding: 10px;
+    }
+
+    header {
+        padding: 25px 15px;
+    }
+
+    header h1 {
+        font-size: 1.5rem;
+    }
+
+    .viewer-main {
+        min-height: 250px;
+        padding: 15px 50px;
+    }
+
+    .viewer-image {
+        max-height: 40vh;
+    }
+
+    .nav-btn {
+        width: 36px;
+        height: 36px;
+        font-size: 20px;
+    }
+
+    .keyboard-hints {
+        display: none;
+    }
+
+    .viewer-thumbs {
+        --thumb-size: 50px;
+        padding: 10px 15px;
+    }
+
+    .transform-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .transform-item img {
+        height: 100px;
+    }
+}
+
+/* ==========================================
+   Touch Feedback
+   ========================================== */
+@media (hover: none) {
+    .nav-btn:hover {
+        background: rgba(255,255,255,0.1);
+    }
+
+    .thumb:hover {
+        opacity: 0.6;
+        transform: none;
+    }
+}
